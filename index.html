@@ -11,19 +11,19 @@
 <meta property="og:title" content="DBAESSE · Catálogo de Calçados Femininos">
 <meta property="og:description" content="Papetes, salto bloco, rasteiras, sapatilhas e mocassins. Conheça a coleção.">
 <meta property="og:url" content="https://dbaesse-catalogo.vercel.app/">
-<meta property="og:image" content="https://raw.githubusercontent.com/leonardonandes-cmyk/DBAESSE-catalogo/main/capa-natal.jpg?v=1">
+<meta property="og:image" content="https://raw.githubusercontent.com/leonardonandes-cmyk/DBAESSE-catalogo/main/capa-natal.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="DBAESSE · Catálogo de Calçados Femininos">
 <meta name="twitter:description" content="Papetes, salto bloco, rasteiras, sapatilhas e mocassins. Conheça a coleção.">
-<meta name="twitter:image" content="https://raw.githubusercontent.com/leonardonandes-cmyk/DBAESSE-catalogo/main/capa-natal.jpg?v=1">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/leonardonandes-cmyk/DBAESSE-catalogo/main/capa-natal.jpg?v=2">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
-<link rel="preload" as="image" fetchpriority="high" href="https://raw.githubusercontent.com/leonardonandes-cmyk/DBAESSE-catalogo/main/banner-natal.jpg">
+<link rel="preload" as="image" fetchpriority="high" href="https://raw.githubusercontent.com/leonardonandes-cmyk/DBAESSE-catalogo/main/campanha-strass.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Serif+Display&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#ffffff;--ink:#141210;--soft:#4e4841;--line:#e2dbcf;--champagne:#b8955a;--studio:#e9e3d9;--card:#fff;--mut:#a99f8e;--gold:#b8955a;--dark:#1c1a17}
@@ -277,7 +277,7 @@
     nav a{font-size:11px;letter-spacing:.1em}
     .collection{padding-top:44px}
     .hero{height:88vh;min-height:540px;max-height:none}
-    .hero-pic img{object-position:center 28%}
+    .hero-pic img{object-position:62% 40%}
     .hero.poster .hero-pic img{max-height:none;width:100%}
   }
   @media (prefers-reduced-motion:reduce){
@@ -492,7 +492,11 @@ function fotoUrls(row, idx){
   return urlsRef((row[idx.ref]||"").trim());
 }
 // BANNER PROMOCIONAL: nome da arte no repo (sem extensão). Deixe "" para voltar ao banner normal.
-const BANNER_PROMO="banner-natal";
+const BANNER_PROMO="";
+// TOPO EM FOTO (sem arte): celular = foto cheia com texto por cima; PC = arte larga própria (já com texto). Deixe "" para banner-home.
+const HERO_CEL="campanha-strass";
+const HERO_PC="banner-natal-pc";
+const HERO_EYEBROW="Especial de Natal";
 function setHero(ref){
   const lista=urlsRef(ref||"banner-home");
   if(!lista.length) return;
@@ -981,7 +985,7 @@ async function montar(){
   const produtos=ordem.map(k=>mapa[k]).filter(p=>p.cores.length);
   if(!produtos.length){ $("#status").textContent="A planilha ainda não tem produtos com foto."; return; }
 
-  if(bannerRef && !BANNER_PROMO){ setHero(bannerRef); }
+  if(bannerRef && !BANNER_PROMO && !HERO_CEL){ setHero(bannerRef); }
 
   let htmlCamp="", menuCamp="";
   if(campanhas.length){
@@ -1092,6 +1096,16 @@ if(BANNER_PROMO){
   const hero=$("#top"); hero.classList.add("poster");
   hero.onclick=()=>{ const o=document.getElementById("ofertas"); if(o) o.scrollIntoView({behavior:"smooth"}); };
   setHero(BANNER_PROMO);
+} else if(HERO_CEL || HERO_PC){
+  const hero=$("#top");
+  if(HERO_PC && window.matchMedia("(min-width:900px)").matches){
+    hero.classList.add("poster");
+    hero.onclick=()=>{ const o=document.getElementById("conteudo"); if(o) o.scrollIntoView({behavior:"smooth"}); };
+    setHero(HERO_PC);
+  } else {
+    if(HERO_EYEBROW) $("#heroEyebrow").textContent=HERO_EYEBROW;
+    setHero(HERO_CEL||"banner-home");
+  }
 } else setHero("banner-home");
 montar();
 </script>
