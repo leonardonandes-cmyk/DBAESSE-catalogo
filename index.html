@@ -586,12 +586,16 @@ async function buscaFoto(lista){
   for(const u of lista){ try{ const r=await fetch(u); if(r.ok) return await r.blob(); }catch(e){} }
   return null;
 }
+/* Produto com Tag "Indisponível" (ou "Esgotado") na planilha: não deixa baixar fotos */
+const indisp = t => /indispon|esgotad/i.test(t||"");
+const MSG_INDISP = "Produto indisponível no momento";
 function aviso(t){ let a=document.getElementById("aviso"); if(!a){ a=document.createElement("div"); a.id="aviso"; a.className="aviso"; document.body.appendChild(a); }
   a.textContent=t; a.classList.add("on"); clearTimeout(a._t); a._t=setTimeout(()=>a.classList.remove("on"),2200); }
 /* Baixa todas as cores do modelo + fotos de divulgação.
    Celular: abre o compartilhar do aparelho (salvar na galeria / mandar no WhatsApp). PC: baixa uma por uma. */
 async function baixarTodas(){
   if(!FAT) return;
+  if(indisp(FAT.tag)){ aviso(MSG_INDISP); return; }
   const p=FAT; aviso("Preparando as fotos…");
   const arquivos=[];
   for(const c of p.cores){
@@ -664,7 +668,9 @@ function ativar(){
     if(card.dataset.id) card.addEventListener("click",()=>abrirFicha(card.dataset.id, +card.dataset.k||0));
     const b=document.createElement("span");
     b.className="dl"; b.title="Baixar foto"; b.textContent="\u2193";
-    b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();baixar(img.currentSrc||img.src,nome+"-"+((corNome&&corNome.textContent)||""));});
+    b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();
+      const tg=card.querySelector(".tag"); if(tg && indisp(tg.textContent)){ aviso(MSG_INDISP); return; }
+      baixar(img.currentSrc||img.src,nome+"-"+((corNome&&corNome.textContent)||""));});
     card.querySelector(".frame").appendChild(b);
   });
 
@@ -797,6 +803,7 @@ function fecharFicha(){
   $("#fBaixarTodas").addEventListener("click",baixarTodas);
   $("#fBaixar").addEventListener("click",()=>{
     const sl=$("#fTrilho").children[galAtual()]; const im=sl&&sl.querySelector("img");
+    if(FAT && indisp(FAT.tag)){ aviso(MSG_INDISP); return; }
     if(im && FAT) baixar(im.currentSrc||im.src, FAT.nome+"-"+(($("#fCorNome").textContent)||"foto"));
   });
   const tr=$("#fTrilho");
